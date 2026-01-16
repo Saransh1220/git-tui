@@ -6,35 +6,48 @@ import (
 )
 
 type FileStatus struct {
-	Name   string
-	Status string
+	Path      string
+	IndexStat byte
+	WorkStat  byte
 }
 
-var result []FileStatus
+func getBranchName() (string, error) {
+	branchStat := exec.Command("git", "branch", "--show-current")
+	out, err := branchStat.Output()
+	if err != nil {
+		return "", err
+	}
+	res := string(out)
+	return strings.TrimSpace(res), nil
+}
 
 func GetStatus() ([]FileStatus, error) {
-	// 1. Run: git status --porcelain
+
 	cmd := exec.Command("git", "status", "--porcelain")
 	output, err := cmd.Output()
 	if err != nil {
 		return nil, err
 	}
-	// 2. Read output
-	// 3. Split by lines
-	lines := string(output)
-	splitlines := strings.Split(lines, "\n")
-	for _, line := range splitlines {
-		if line == "" {
+
+	lines := strings.Split(string(output), "\n")
+
+	var result []FileStatus
+
+	for _, line := range lines {
+		if len(line) < 2 {
 			continue
 		}
-		status := line[0:2]
-		file := line[3:]
+
+		indexStat := line[0]
+		workStat := line[1]
+		path := strings.TrimSpace(line[2:])
+
 		result = append(result, FileStatus{
-			Name:   file,
-			Status: status,
+			Path:      path,
+			IndexStat: indexStat,
+			WorkStat:  workStat,
 		})
 	}
-	// 4. Parse each line
-	// 5. Return slice of FileStatus
+
 	return result, nil
 }
