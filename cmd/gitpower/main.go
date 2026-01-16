@@ -2,14 +2,16 @@ package main
 
 import (
 	"fmt"
+
+	"github.com/saransh1220/git-tui/internal/git"
 )
 
 func main() {
-	statuses, err := GetStatus()
+	statuses, err := git.GetStatus()
 	if err != nil {
 		panic(err)
 	}
-	branch, err := getBranchName()
+	branch, err := git.GetBranchName()
 	if err != nil {
 		panic(err)
 	}

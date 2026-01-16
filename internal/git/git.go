@@ -1,4 +1,4 @@
-package main
+package git
 
 import (
 	"os/exec"
@@ -11,7 +11,7 @@ type FileStatus struct {
 	WorkStat  byte
 }
 
-func getBranchName() (string, error) {
+func GetBranchName() (string, error) {
 	branchStat := exec.Command("git", "branch", "--show-current")
 	out, err := branchStat.Output()
 	if err != nil {
